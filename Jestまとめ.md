@@ -181,6 +181,126 @@ test('throw Error check', () => {
 });
 ```
 
-# その他
+## その他
 公式リファレンスを参照のこと(matcherだけでもかなりの数がある)  
 https://jestjs.io/docs/ja/expect
+
+
+# Testing Asynchronous Code
+
+## コールバック
+
+`async.js`ファイルを作成する。
+```javascript
+// 2000ms後に引数callbackを呼ぶだけの関数
+function fetchData(callback) {
+  setTimeout(() => callback('success'), 2000);
+}
+module.exports = fetchData;
+```
+
+`async.test.js`ファイルを作成する。
+
+### 失敗例  
+`fetchData`が完了した時点でテスト終了となり`callback`が呼ばれないため、意図した動作にならない。
+
+```javascript
+test('Async callback check', () => {
+  function callback(data) {
+      expect(data).toBe('success');
+  }
+
+  fetchData(callback);
+});
+```
+
+### 成功例  
+`done`という1つの引数を利用する。  
+Jestは`done`コールバックが呼ばれるまで待ち、呼ばれたらテスト終了となる。  
+これで意図したように動作する。
+```javascript
+const fetchData = require('../async');
+
+test('Async callback check', done => {
+  function callback(data) {
+    try {
+      expect(data).toBe('success'); // OK
+      done();
+    } catch (error) {
+      done(error);
+    }
+  }
+
+  fetchData(callback);
+});
+```
+
+## Promises
+テストからpromiseを返すと、Jestはそのpromiseがresolve()されるまで待機する。  
+promiseがreject()された場合は、テストは自動的に失敗する。
+```javascript
+test('Async promise(resolve) check', () => {
+  return myAsync.testPromise().then(data => {
+    expect(data).toBe('success'); // OK
+  });
+});
+```
+
+promiseがreject()されることを期待するケースでは`.catch`メソッドを使用する。  
+想定した数のアサーションが呼ばれたことを確認するため`expect.assertions`を必ず追加すること。
+```javascript
+test('Async promise(reject) check', () => {
+  expect.assertions(1);
+  return myAsync.testPromise(false).catch(err => {
+    expect(err).toMatch('error'); // OK
+  });
+});
+```
+
+## `.resolves` / `rejects`
+expect文で`.resolves`マッチャを使用することもできる。
+```javascript
+test('Async promise(resolve) check', () => {
+  return expect(myAsync.testPromise(true)).resolves.toBe('success'); // OK
+});
+```
+
+同様に`.resolves`マッチャを使用することもできる。  
+promiseが成功した場合は、テストは自動的に失敗します。
+```javascript
+test('Async promise(reject) check', () => {
+  return expect(myAsync.testPromise(false)).rejects.toMatch('error'); // OK
+});
+```
+
+## Async / Await
+`async`と`await`をテストで使用できる。  
+`test`に渡す前の関数に`async`キーワードを記述すれば良い。
+```javascript
+// resolve.
+test('Async promise(async/await) check', async () => {
+  const data = await myAsync.testPromise(true);
+  expect(data).toBe('success'); // OK
+});
+
+// reject.
+test('Async promise(async/await) check', async () => {
+  expect.assertions(1);
+  try {
+    await myAsync.testPromise(false);
+  } catch (e) {
+    expect(e).toMatch('error'); // OK
+  }
+});
+```
+
+`async`と`await`を`.resolves`または`.reject`と組み合わせることもできる。
+```javascript
+test('Async promise(async/await) check', async () => {
+  await expect(myAsync.testPromise(true)).resolves.toBe('success'); // OK
+});
+
+test('Async promise(async/await) check', async () => {
+  await expect(myAsync.testPromise(false)).rejects.toMatch('error'); // OK
+});
+```
