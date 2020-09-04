@@ -1,6 +1,6 @@
-# matcher(マッチャー)
+## matcher(マッチャー)
 
-## 単純な値
+・単純な値
 ```javascript
 test('two plus two is four', () => {
   expect(2 + 2).toBe(4); // OK
@@ -13,7 +13,7 @@ test('string check', () => {
 });
 ```
 
-## オブジェクトや配列
+・オブジェクトや配列
 `toEqual`は、オブジェクトまたは配列の全フィールドを再帰的にチェックする。  
   
 オブジェクトの比較
@@ -49,15 +49,14 @@ test('array check', () => {
 });
 ```
 
-## 反対のテスト
+・反対のテスト
 ```javascript
 test('not zero', () => {
   expect(1 + 2).not.toBe(0); // OK
 });
 ```
 
-## 真偽値
-
+・真偽値
 - `toBeNull`は`null`のみ一致する
 - `toBeUndefined `は`undefined`のみ一致する
 - `toBeDefined`は`toBeUndefined`と反対になる
@@ -74,9 +73,7 @@ test('null', () => {
   expect(n).not.toBeTruthy();
   expect(n).toBeFalsy();
 });
-```
 
-```javascript
 test('undefined', () => {
   const n = undefined;
   // all OK
@@ -100,7 +97,7 @@ test('zero', () => {
 });
 ```
 
-## 数値
+・数値
 ```javascript
 test('two plus two', () => {
   const value = 2 + 2;
@@ -135,7 +132,8 @@ test('adding floating point numbers', () => {
   expect(value).toBeCloseTo(0.75); // OK
 });
 ```
-## 文字列
+
+・文字列
 正規表現を使用できる。
 ```javascript
 test('there is no I in team', () => {
@@ -147,7 +145,7 @@ test('but there is a "stop" in Christoph', () => {
 });
 ```
 
-## 配列と反復可能なオブジェクト
+・配列と反復可能なオブジェクト
 `toContain`を使用すると、配列や反復可能なオブジェクトに特定のアイテムが含まれていることを確認できる。
 ```javascript
 const shoppingList = [
@@ -162,7 +160,7 @@ test('toContain check', () => {
 });
 ```
 
-## 例外
+・例外
 `toThrow`を使用すると、例外をスローすることを確認できる。
 ```javascript
 function doAction() {
@@ -181,27 +179,36 @@ test('throw Error check', () => {
 });
 ```
 
-## その他
+・その他
 公式リファレンスを参照のこと(matcherだけでもかなりの数がある)  
 https://jestjs.io/docs/ja/expect
 
 
-# Testing Asynchronous Code
+## Testing Asynchronous Code
 
-## コールバック
-
-`async.js`ファイルを作成する。
+・テスト用の関数作成
 ```javascript
 // 2000ms後に引数callbackを呼ぶだけの関数
-function fetchData(callback) {
+const testCallback = (callback) => {
   setTimeout(() => callback('success'), 2000);
+};
+
+// promiseサンプル
+// 引数がtrueならばresolve(), falseならばreject()する
+const testPromise = isSuccess => {
+  return new Promise((resolve, reject) => {
+    isSuccess ? resolve('success') : reject('error');
+  });
+};
+
+module.exports = {
+  testCallback: testCallback,
+  testPromise: testPromise
 }
-module.exports = fetchData;
 ```
 
-`async.test.js`ファイルを作成する。
-
-### 失敗例  
+・コールバック
+失敗例  
 `fetchData`が完了した時点でテスト終了となり`callback`が呼ばれないため、意図した動作にならない。
 
 ```javascript
@@ -214,7 +221,7 @@ test('Async callback check', () => {
 });
 ```
 
-### 成功例  
+成功例  
 `done`という1つの引数を利用する。  
 Jestは`done`コールバックが呼ばれるまで待ち、呼ばれたらテスト終了となる。  
 これで意図したように動作する。
@@ -235,7 +242,7 @@ test('Async callback check', done => {
 });
 ```
 
-## Promises
+・Promises
 テストからpromiseを返すと、Jestはそのpromiseがresolve()されるまで待機する。  
 promiseがreject()された場合は、テストは自動的に失敗する。
 ```javascript
@@ -257,7 +264,7 @@ test('Async promise(reject) check', () => {
 });
 ```
 
-## `.resolves` / `rejects`
+・`.resolves` / `rejects`
 expect文で`.resolves`マッチャを使用することもできる。
 ```javascript
 test('Async promise(resolve) check', () => {
@@ -273,7 +280,7 @@ test('Async promise(reject) check', () => {
 });
 ```
 
-## Async / Await
+・Async / Await
 `async`と`await`をテストで使用できる。  
 `test`に渡す前の関数に`async`キーワードを記述すれば良い。
 ```javascript
