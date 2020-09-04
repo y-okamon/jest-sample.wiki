@@ -303,3 +303,115 @@ test('Async promise(async/await) check', async () => {
   await expect(myAsync.testPromise(false)).rejects.toMatch('error'); // OK
 });
 ```
+
+## Setup and Teardown
+
+#### テストごとにセットアップ作業を繰り返し実行する
+多くのテストで繰り返し行う必要がある処理がある場合は、`beforeEach`と`afterEach`を使用します。
+```javascript
+// テスト開始前に実行したい処理
+beforeEach(() => {
+  console.log('call beforeEach');
+});
+
+// テスト終了後に実行したい処理
+afterEach(() => {
+  console.log('call afterEach');
+});
+
+test('dummy test 1', () => {
+  expect(true).toBeTruthy();
+});
+
+test('dummy test 2', () => {
+  expect(true).toBeTruthy();
+});
+```
+
+このテストを実行すると、以下の順に処理が実行される。  
+1. beforeEach
+1. dummy test 1
+1. afterEach
+1. beforeEach
+1. dummy test 2
+1. afterEach
+
+#### ワンタイムセットアップ
+セットアップがファイルの先頭で1回だけ実行される。
+```javascript
+beforeAll(() => {
+  console.log('call beforeAll');
+})
+
+afterAll(() => {
+  console.log('call afterAll');
+})
+
+test('dummy test 1', () => {
+  expect(true).toBeTruthy();
+});
+
+test('dummy test 2', () => {
+  expect(true).toBeTruthy();
+});
+```
+
+このテストを実行すると、以下の順に処理が実行される。  
+1. beforeAll
+1. dummy test 1
+1. dummy test 2
+1. afterAll
+
+#### スコープ
+`describe`ブロックを使って複数のテストをグループ化することができる。  
+`before`と`after`ブロックは`describe`ブロックの中のテストにだけ適用される。
+
+```javascript
+// ファイル内のすべてのテストに作用する
+beforeEach(() => {
+  console.log('beforeEach');
+});
+
+test('dummy test 1', () => {
+  console.log('test 1');
+  expect(true).toBeTruthy();
+});
+
+test('dummy test 2', () => {
+  console.log('test 2');
+  expect(true).toBeTruthy();
+});
+
+describe('dummy describe', () => {
+  // describeブロック内のテストにのみ作業する
+  beforeEach(() => {
+    console.log('beforeEach in describe');
+  });
+
+  test('dummy test 1 in describe', () => {
+    console.log('test 1 in desc');
+    expect(true).toBeTruthy();
+  });
+
+  test('dummy test 2 in describe', () => {
+    console.log('test 2 in desc');
+    expect(true).toBeTruthy();
+  });
+});
+```
+
+このテストを実行すると、以下の順に処理が実行される。  
+`"beforeEach"`は常に呼び出され、`"beforeEach in describe"`は`describe`ブロック内でのみ呼び出されていることがわかる。
+1. beforeEach
+1. test 1
+1. beforeEach
+1. test 2
+1. beforeEach
+1. beforeEach in describe
+1. test 1 in desc
+1. beforeEach
+1. beforeEach in describe
+1. test 2 in desc
+
+#### describeおよびtestブロックの実行順序
+[公式](https://jestjs.io/docs/ja/setup-teardown#describe-%E3%81%8A%E3%82%88%E3%81%B3-test-%E3%83%96%E3%83%AD%E3%83%83%E3%82%AF%E3%81%AE%E5%AE%9F%E8%A1%8C%E9%A0%86%E5%BA%8F)に`console.log()`を埋め込んだ具体的コードあり
