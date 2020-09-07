@@ -564,3 +564,41 @@ test('カスタムマッチャ', () => {
   ]);
 });
 ```
+
+## 関数のモックについて
+`spyOn`を使用する。  
+使い方：jset.spyOn(モジュール変数, '関数名')
+
+```javascript
+// spyOn確認用
+const item = {
+  title() {
+    return 'item title';
+  }
+};
+
+module.exports = {
+  item: item
+}
+```
+
+```javascript
+describe('mock spyOn test', () => {
+  const { item } = require('../mock');
+
+  test('item title test', () => {
+    // mockReturnValueOnceによって自由にモック化できる。
+    // jest.spyOnだけでは(実際の)モック化されていない関数が実行される。
+    // jset.spyOn(モジュール変数, '関数名')
+    const spy = jest
+      .spyOn(item, 'title')
+      .mockReturnValueOnce('item sub title');
+
+    // mockReturnValueOnceによって'item title'ではなくなる。
+    expect(item.title()).toBe('item sub title'); // OK
+    expect(spy).toHaveBeenCalled();
+
+    spy.mockRestore();
+  });
+});
+```
